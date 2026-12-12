@@ -49,7 +49,7 @@ html,body{margin:0;background:#120a24}
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
-<script>window.DRAGONNET_WEB={version:"1.8.7"};</script>
+<script>window.DRAGONNET_WEB={version:"1.8.8"};</script>
 <script>(function(){var V=window.DRAGONNET_WEB.version,shown=false;
 function bar(nv){if(shown)return;shown=true;var b=document.createElement('div');
 b.style.cssText='position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:2147483000;background:#10221B;color:#FFE08A;border:2px solid #FFC53D;border-radius:14px;padding:10px 14px;font:700 14px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center';
@@ -3362,7 +3362,7 @@ html.land body:has(nav.site-links) #menu .tabbar{padding-bottom:calc(env(safe-ar
    fichier de la langue du joueur : celle du dernier lancement (dragonnet.lang, écrite par 26-langues.js), sinon celle du téléphone
    (même règle que langOf / phoneLang de 02-sauvegarde.js). Si on s'est trompé, le jeu relit le bon fichier lui-même. */
 (function(){ try {
-  var N = {"v":"babde21d80","l":["ar","bg","bn","cs","da","el","fi","gu","he","hi","hr","hu","id","it","ja","kn","ko","ml","mr","ms","my","nb","ne","nl","pa","pl","ro","ru","sk","sv","sw","ta","te","th","tl","tr","uk","ur","vi","zh","zt"]}, L = null;
+  var N = {"v":"f407c1b60b","l":["ar","bg","bn","cs","da","el","fi","gu","he","hi","hr","hu","id","it","ja","kn","ko","ml","mr","ms","my","nb","ne","nl","pa","pl","ro","ru","sk","sv","sw","ta","te","th","tl","tr","uk","ur","vi","zh","zt"]}, L = null;
   try { L = localStorage.getItem('dragonnet.lang'); } catch(e){}
   if (!L){ var all = [].concat(navigator.languages || [], navigator.language || []), Z = ['zh','yue','cmn','nan','hak','wuu','gan','hsn','cdo','cjy','czh','cpx','mnp','lzh'];
     var OK = ['fr','en','es','pt','de'].concat(N.l);
@@ -3392,7 +3392,7 @@ if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.round
    ===================================================================== */
 
 // ---------- RÉGLAGES MONÉTISATION ----------
-const VERSION = '1.8.7';   // version du jeu : à augmenter à chaque mise à jour (stats + mail du support)
+const VERSION = '1.8.8';   // version du jeu : à augmenter à chaque mise à jour (stats + mail du support)
 const CONFIG = {
   // 09/12/2026 : plus d'AdMob. Les vidéos bonus passent par Unity Ads (src/native.js, plugin plugins/bylux-unity-ads) ; Game ID et placement sont posés au build
   // dans www/native.js depuis pubs-unity.local.json (hors git), jamais ici. Test par défaut, vraies pubs seulement avec `npm run aab` : docs/pubs-test.md.
@@ -4687,7 +4687,8 @@ const Mon = {
   loadRewarded(){
     if (!this.adsOk) return Promise.resolve();
     if (this.loading) return this.loading;
-    this.loading = this.N.Ads.load().then(ok => { this.rewardReady = !!ok; if (!ok) setTimeout(() => this.loadRewarded(), 20000); }, () => { this.rewardReady = false; })
+    // audit avant prod 1.8.7 : Unity qui ne rappelle jamais après un chargement ne bloque plus Mon.busy (donc toute vidéo) pour la session : 20 s au plus
+    this.loading = Promise.race([this.N.Ads.load(), new Promise(ok => setTimeout(() => ok(false), 20000))]).then(ok => { this.rewardReady = !!ok; if (!ok) setTimeout(() => this.loadRewarded(), 20000); }, () => { this.rewardReady = false; })
       .finally(() => { this.loading = null; });
     return this.loading;
   },
@@ -4698,13 +4699,22 @@ const Mon = {
     if (!Board.on) return net();
     try {
       const o = await Board.player();
-      const r = await Board.rpc(CONFIG.db + 'video_start', { p_id:o.id, p_secret:o.secret, p_place:place, p_day:dayKey() });
+      let r;
+      try { r = await Board.rpc(CONFIG.db + 'video_start', { p_id:o.id, p_secret:o.secret, p_place:place, p_day:dayKey() }); }
+      catch(e){
+        // audit avant prod 1.8.7 : réponse perdue (9 s, réseau) alors que le serveur a peut-être réservé une place : on la lui fait rendre
+        // (dragonnet_video_drop, 2026-12-11_video_drop.sql), sinon toute vidéo restait refusée « busy » 90 s. Sans la migration : rien de plus.
+        Board.rpc(CONFIG.db + 'video_drop', { p_id:o.id, p_secret:o.secret }).catch(() => {});
+        throw e;
+      }
       if (r && r.ok && typeof r.sid === 'string'){
         if (this.real && r.equipe === true){ this.team = true; this.slotEnd(r.sid, false); toast('Aucune vidéo disponible, réessaie dans un instant'); return null; }   // compte de l'équipe : jamais une vraie pub
         return { sid:r.sid };
       }
       if (r && (r.reason === 'limit' || r.reason === 'day' || r.reason === 'global' || r.reason === 'ip')){
         if (r.reason !== 'day' && r.reason !== 'ip' && CONFIG.adCaps[place]){ adLeft(place); S.adc.n[place] = Math.max(S.adc.n[place] || 0, CONFIG.adCaps[place]); persist(); }   // le téléphone se cale sur le serveur
+        // audit avant prod 1.8.7 : les gemmes ne sont pas dans adCaps (compteur S.ads, plafond adGemsPerDay) : recalées aussi
+        if (r.reason !== 'day' && r.reason !== 'ip' && place === 'gems'){ Eco.adsToday(); S.ads.n = Math.max(S.ads.n, CONFIG.adGemsPerDay); persist(); }
         toast('Reviens demain'); return null;
       }
       if (r && (r.reason === 'busy' || r.reason === 'wait')){ toast('Aucune vidéo disponible, réessaie dans un instant'); return null; }   // une vidéo vient d'être lancée : quelques secondes d'écart
@@ -4767,7 +4777,8 @@ const Mon = {
     const fini = !!(r && r.rewarded === true);
     this.slotEnd(g.sid, fini);
     this.loadRewarded();
-    if (!r) toast('Aucune vidéo disponible, réessaie dans un instant');
+    // audit avant prod 1.8.7 : échec d'affichage (FAILED), minuterie (TIMEOUT) ou remise à zéro (RESET) = le dire ; fermée avant la fin (SKIPPED) = rien
+    if (!r || r.state === 'FAILED' || r.state === 'TIMEOUT' || r.state === 'RESET') toast('Aucune vidéo disponible, réessaie dans un instant');
     return fini;
   },
   async initIAP(){
@@ -14816,6 +14827,13 @@ const T231 = [   // 1.8.7 (audit Home du 10/12) : sauvegarde en ligne refusée p
   ['Sauvegarde en ligne refusée : vérifie la date et l’heure de ton téléphone.', 'Online save refused: check your phone’s date and time.', 'Guardado en línea rechazado: revisa la fecha y la hora de tu teléfono.', 'Salvamento online recusado: confira a data e a hora do seu celular.', 'Online-Speicherung abgelehnt: Prüfe Datum und Uhrzeit deines Handys.'],
 ];
 for (const r of T231) EN_PAIRS.push([r[0], r[1]]);
+const T232 = [   // 1.8.8 (11/12) : Nouveautés (audit avant prod 1.8.7 : vidéos bonus plus fiables, trésor du nid)
+  ['Plus fiable et plus juste !', 'More reliable and fairer!', '¡Más fiable y más justo!', 'Mais confiável e mais justo!', 'Zuverlässiger und fairer!'],
+  ['Vidéos bonus plus fiables : plus de vidéo bloquée après une coupure de réseau.', 'More reliable bonus videos: no more stuck video after a network drop.', 'Vídeos de bonificación más fiables: ya no se bloquean tras un corte de red.', 'Vídeos de bônus mais confiáveis: nada de vídeo travado depois de uma queda de rede.', 'Zuverlässigere Bonusvideos: kein hängendes Video mehr nach einem Netzabbruch.'],
+  ['Le trésor du nid compte chaque heure, même juste après le lancement.', 'The nest hoard counts every hour, even right after launch.', 'El tesoro del nido cuenta cada hora, incluso justo después de abrir el juego.', 'O tesouro do ninho conta cada hora, mesmo logo após abrir o jogo.', 'Der Nestschatz zählt jede Stunde, auch direkt nach dem Start.'],
+  ['Un souci ? Écris-nous depuis les Réglages.', 'A problem? Write to us from Settings.', '¿Algún problema? Escríbenos desde Ajustes.', 'Algum problema? Escreva para nós nas Configurações.', 'Ein Problem? Schreib uns in den Einstellungen.'],
+];
+for (const r of T232) EN_PAIRS.push([r[0], r[1]]);
 for (const p of P144) EN_PATTERNS.unshift([p[0], p[1]]);
 const EN_EXACT = new Map(EN_PAIRS);
 const EN_RE = EN_PATTERNS.map(([re, to]) => [new RegExp('^(?:' + re.source + ')$'), to]);
@@ -15133,6 +15151,7 @@ for (const r of T227) I18N_ROWS.push([r[0], r[2], r[3], r[4]]);   // 1.8.6 : cal
 for (const r of T228) I18N_ROWS.push([r[0], r[2], r[3], r[4]]);   // 1.8.7 : vidéos bonus Unity Ads (Nouveautés + choix des pubs)
 for (const r of T229) I18N_ROWS.push([r[0], r[2], r[3], r[4]]);   // 1.8.7 (playtest web du 10/12) : 2 onglets, réinitialiser l'arbre, prix de la réanimation, hors ligne, partie interrompue
 for (const r of T230) I18N_ROWS.push([r[0], r[2], r[3], r[4]]);   // 1.8.7 (playtest web du 10/12) : barre de liens du site (scripts/build-site.mjs), restée en français
+for (const r of T232) I18N_ROWS.push([r[0], r[2], r[3], r[4]]);   // 1.8.8 : Nouveautés
 for (const r of T231) I18N_ROWS.push([r[0], r[2], r[3], r[4]]);   // 1.8.7 (audit Home du 10/12) : sauvegarde en ligne refusée par le serveur (jour de réclamation qui recule)
 for (const p of P144) I18N_PAT.push([p[0].source, p[2], p[3], p[4]]);
 ['es', 'pt', 'de'].forEach((L, k) => {
@@ -15141,7 +15160,7 @@ for (const p of P144) I18N_PAT.push([p[0].source, p[2], p[3], p[4]]);
   DICT[L] = { exact:ex, re:EN_PATTERNS.map(([re, to]) => [new RegExp('^(?:' + re.source + ')$'), ps.has(re.source) ? ps.get(re.source) : to]) };
 });
 // @@NL (généré par scripts/assembler.mjs)
-const NL_ALL = ["ar","bg","bn","cs","da","el","fi","gu","he","hi","hr","hu","id","it","ja","kn","ko","ml","mr","ms","my","nb","ne","nl","pa","pl","ro","ru","sk","sv","sw","ta","te","th","tl","tr","uk","ur","vi","zh","zt"], NL_V = 'babde21d80';
+const NL_ALL = ["ar","bg","bn","cs","da","el","fi","gu","he","hi","hr","hu","id","it","ja","kn","ko","ml","mr","ms","my","nb","ne","nl","pa","pl","ro","ru","sk","sv","sw","ta","te","th","tl","tr","uk","ur","vi","zh","zt"], NL_V = 'f407c1b60b';
 // 1.5.9 : textes des 41 langues du monde HORS de la page (langues/<code>.js, voir scripts/assembler.mjs), chargés avant le jeu par le
 // script de tête de page.html. Mauvaise langue devinée (ou fichier pas encore lu) : relu ici (appli et site). Introuvable : anglais.
 const NL = {}; let NL_KEYS = [], NL_PKEYS = [], NL_FKEYS = [];
@@ -15537,7 +15556,10 @@ const Cloud = {
       dayFix();   // jours dans le futur ramenés à aujourd'hui avant l'envoi (01-reglages.js)
       rev0 = S.rev || 0; S.rev = rev0 + 1;
       const data = JSON.parse(JSON.stringify(S)); delete data.online;   // le secret ne part jamais dans la sauvegarde
-      const r = await Board.rpc(CONFIG.db + 'save', { p_id:o.id, p_secret:o.secret, p_data:data, p_rev:S.rev });
+      let r = await Board.rpc(CONFIG.db + 'save', { p_id:o.id, p_secret:o.secret, p_data:data, p_rev:S.rev });
+      // audit avant prod 1.8.7 : envoi précédent ARRIVÉ mais réponse perdue (S.rev remis à rev0) → le serveur a déjà CETTE révision : c'est notre
+      // propre envoi, pas une partie plus récente. On repart au-dessus et on renvoie UNE fois, sans le faux message « partie plus récente ».
+      if (r && r.reason === 'stale' && +r.rev === S.rev){ S.rev = S.rev + 1; data.rev = S.rev; r = await Board.rpc(CONFIG.db + 'save', { p_id:o.id, p_secret:o.secret, p_data:data, p_rev:S.rev }); }
       if (r && r.reason === 'stale' && !this.warned){ this.warned = true; toast('Une partie plus récente est sauvegardée en ligne. Pour la reprendre : Réglages, Récupérer, avec ton code.'); }   // Correctif PC (sécurité)
       if (r && r.ok){ Dirty.cloud = false; this.last = nowMs(); S.cloudAt = nowMs(); persist(false, true); PlayCompte.write();   // 1.8.2 : la sauvegarde Play Jeux suit
         // 1.8.7 (réaudit n°5) : jours remis par le serveur (jamais en dessous de la copie en ligne) relus et pris ; fonction absente = rien
@@ -16217,7 +16239,12 @@ async function fdEnd(){
 // 1.8.4 (Tedy, 22/11 : « quand il clique sur la mise à jour, que ça l'amène direct vers la fonctionnalité ») : go = destinations alignées sur items
 // (clé de NV_DEST plus bas, null = ligne sans lien). Pour la version en cours, CHAQUE phrase doit avoir sa destination (test-nouveautes).
 const NOUV = [
-  { v:'1.8.7', t:'Des vidéos bonus plus justes !', go:['cv_a', 'cv_a', 'cv_b', 'privacy'], items:[   // 1.8.7 (09/12) : vidéos bonus par Unity Ads, plafonds tenus par le serveur, choix des pubs (Réglages › Confidentialité)
+  { v:'1.8.8', pub:true, t:'Plus fiable et plus juste !', go:['cv_a', 'hoard', 'avis'], items:[   // 1.8.8 (11/12) : audit avant prod 1.8.7 (vidéos bonus plus fiables, trésor du nid à l'heure prudente) ; pub:true comme la 1.8.7
+    'Vidéos bonus plus fiables : plus de vidéo bloquée après une coupure de réseau.',
+    'Le trésor du nid compte chaque heure, même juste après le lancement.',
+    'Un souci ? Écris-nous depuis les Réglages.',
+  ] },
+  { v:'1.8.7', pub:true, t:'Des vidéos bonus plus justes !', go:['cv_a', 'cv_a', 'cv_b', 'privacy'], items:[   // 1.8.7 (09/12) : vidéos bonus par Unity Ads, plafonds tenus par le serveur, choix des pubs (Réglages › Confidentialité)
     'Les vidéos bonus ont un nouveau partenaire, et tu les lances toujours quand tu veux.',
     'Ta récompense n’arrive que si la vidéo va jusqu’au bout.',
     'Les limites du jour sont vérifiées en ligne : c’est juste pour tout le monde.',
@@ -16228,7 +16255,7 @@ const NOUV = [
     'Un jour raté ? Une vidéo bonus au choix ouvre la case.',
     'Le festival des neiges commence dès le 1er décembre : accueil en fête, flocons, bonnets et boutique de saison.',
   ] },   // pas d'illustration : pop-up sans image
-  { v:'1.8.5', t:'Des coffres gratuits t’attendent !', go:['cv_a', 'cv_b', 'cv_a'], items:[   // 1.8.5 (30/11) : coffres contre vidéo de l'accueil (29-coffres-video.js)
+  { v:'1.8.5', pub:true, t:'Des coffres gratuits t’attendent !', go:['cv_a', 'cv_b', 'cv_a'], items:[   // 1.8.5 (30/11) : coffres contre vidéo de l'accueil (29-coffres-video.js)
     'Coffre gratuit : une vidéo bonus au choix ouvre un petit coffre.',
     'Série de coffres : 5 vidéos par jour, et le 5e coffre est un gros bonus.',
     'Parfois, une vidéo bonus t’est proposée au bon moment, jamais obligatoire.',
@@ -16342,6 +16369,7 @@ const NV_DEST = {
   avent:{ ok:() => !!(AVENT.av && AVENT.av.state().show), go:() => { nvHome(); AVENT.av.open(); return '.bza-grid'; } },   // 1.8.6 : calendrier de l'Avent (29-avent.js), ouvert tout de suite
   hiver:{ ok:() => WIN_ON, go:() => { nvHome(); return '#btn-hal'; } },   // 1.8.6 : bouton « Hiver » (festival des neiges) de l'accueil
   privacy:{ ok:() => Mon.native && !CG && !Age.minor(), go:() => { nvSheet('settings'); return '[data-act="privacy"]'; } },   // 1.8.7 : ligne « Confidentialité » des Réglages (choix des pubs personnalisées)
+  hoard:{ go:() => { nvHome(); return '#btn-hoard'; } },   // 1.8.8 : pastille « Trésor du nid » de l'accueil
   cv_a:{ ok:() => !CG && !Mon.sansPub, go:() => { nvHome(); return '#cv-a'; } },   // 1.8.5 : carte « Coffre gratuit » de l'accueil (29-coffres-video.js)
   cv_b:{ ok:() => !CG && !Mon.sansPub, go:() => { nvHome(); return '#cv-b'; } },   // 1.8.5 : carte « Série de coffres »
   chat:{ ok:() => !CG, lock:nvLv('chat', () => { nvHome(); return '#btn-chat'; }),   // comme le bouton du tchat de l'accueil (30-ui-menu.js)
@@ -16388,7 +16416,9 @@ function nvCmp(a, b){ const x = String(a).split('.').map(Number), y = String(b).
 // 1.8 : versions dont la fenêtre est partie avec un mauvais texte (corrigé depuis dans NOUV) : remontrées UNE fois, après les nouvelles,
 // au joueur qui les avait vues (S.newsV = cette version). Leçon du 15/11 : fenêtre Nouveautés = note Play, vérifié avant chaque AAB (test-nouveautes).
 const NV_REDO = ['1.7.0'];
-function nvSince(seen){ const all = NOUV.filter(n => nvCmp(n.v, VERSION) <= 0);
+// audit avant prod 1.8.7 : pub:true = version qui ne parle que des vidéos bonus ; cachée là où il n'y en a pas (site, moins de 13 ans : Mon.sansPub)
+const nvVis = n => nvCmp(n.v, VERSION) <= 0 && !(n.pub && Mon.sansPub);
+function nvSince(seen){ const all = NOUV.filter(nvVis);
   const L = nvOk(seen) ? all.filter(n => nvCmp(n.v, seen) > 0) : all.slice(0, 1);
   if (nvOk(seen) && NV_REDO.includes(seen) && L.length){ const r = all.find(n => n.v === seen); if (r) L.push(r); }   // seulement avec une version plus récente à montrer
   return L.slice(0, 4); }
@@ -16408,7 +16438,7 @@ function nvTick(){ if (!nvPend()){ nvCalmN = 0; return; } nvCalmN = nvCalm() ? n
 function nvPop(hist){
   if ($('#m-news')) return false;
   if (!hist && (!nvPend() || !nvCalm())) return false;
-  const L = hist ? NOUV.filter(n => nvCmp(n.v, VERSION) <= 0) : nvSince(S.newsV);
+  const L = hist ? NOUV.filter(nvVis) : nvSince(S.newsV);
   if (!hist){ S.newsV = VERSION; persist(); }   // noté dès l'ouverture : une seule fois par version, même si l'appli est fermée pendant la lecture
   if (!L.length) return false;
   const top = L[0], src = top.img && ART ? ARTI[top.img] : '', m = document.createElement('div');
@@ -17641,7 +17671,9 @@ const txt = free && ta ? String(ta.value || '').replace(/[\u0000-\u001f\u007f-\u
       let mult = 1;
       if (b.dataset.h === '2'){ m._busy = true; const ok = await Mon.rewarded('hoard'); m._busy = false; if (!ok) return; mult = 2; G.watchedAd = true; }
       const got = n*mult, up = accAdd(hoardXp());   // 1.5.8 : le trésor donne aussi de l'XP de compte
-      S.coins += got; S.hoard.t = nowMs(); S.st.hoards++; persist(true); accLvToast(up, 1800);
+      // audit avant prod 1.8.7 : le montant est compté sur l'heure du JOUR (prudente avant la réponse du serveur) : le trésor repart de cette même
+      // heure, sinon les heures entre l'heure prudente et l'heure du téléphone étaient perdues
+      S.coins += got; S.hoard.t = Math.min(nowMs(), dayNow()); S.st.hoards++; persist(true); accLvToast(up, 1800);
       m.remove(); Sfx.play('coin'); UI.confetti(30);
       UI.fly('coin', $('#btn-hoard'), Math.min(14, 5 + Math.round(got/60)));
       UI.wallet(); UI.hoardPill(); UI.menu(); toast(`+${fmt(got)} pièces`);
@@ -18359,6 +18391,7 @@ const txt = free && ta ? String(ta.value || '').replace(/[\u0000-\u001f\u007f-\u
   // Correctif PC (audit design 1.5.8, lot B, règle Bylux) : le bouton dit ce qu'on gagne (« +10 gemmes », « ×2 15:00 », « Ouvrir »), plus jamais « Voir »
   // et, vidéo du jour épuisée, il reste à sa place, grisé « Demain » (UI.adTomorrow ; avant : grisé sans raison, ou la carte du coffre disparaissait)
   adBonusHtml(){
+    if (Mon.sansPub) return '';   // audit avant prod 1.8.7 : site et moins de 13 ans = aucune vidéo, donc pas de cartes « Vidéos bonus » sans bouton
     const vid = (n, max) => n > 0 ? `Regarde une courte vidéo. Encore ${n} sur ${max} aujourd’hui.` : 'Tout est récupéré pour aujourd’hui. Reviens demain.';
     const vid2 = (n, max) => n > 0 ? `Encore ${n} sur ${max} aujourd’hui.` : 'Tout est récupéré pour aujourd’hui. Reviens demain.';   // Correctif PC (1.5.3 audit) : plus court sur petit écran
     const gl = Math.max(0, CONFIG.adGemsPerDay - Eco.adsToday()), bl = adLeft('boost'), cl = adLeft('chest'), chestWait = nowMs() < S.chestNext;
