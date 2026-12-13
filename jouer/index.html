@@ -49,7 +49,7 @@ html,body{margin:0;background:#120a24}
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
-<script>window.DRAGONNET_WEB={version:"1.8.8"};</script>
+<script>window.DRAGONNET_WEB={version:"1.8.9"};</script>
 <script>(function(){var V=window.DRAGONNET_WEB.version,shown=false;
 function bar(nv){if(shown)return;shown=true;var b=document.createElement('div');
 b.style.cssText='position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:2147483000;background:#10221B;color:#FFE08A;border:2px solid #FFC53D;border-radius:14px;padding:10px 14px;font:700 14px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center';
@@ -553,6 +553,7 @@ canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-ac
 .hint{white-space:normal;width:max-content;max-width:calc(100vw - 32px)}
 .hint.wait{font-size:1.25rem;background:rgba(var(--cr16-38-29),.88);box-shadow:0 0 0 2px rgba(255,212,94,.75),0 6px 20px rgba(0,0,0,.45);animation:hintWait 1.4s ease-in-out infinite}
 .hint.top{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 124px)}
+body:has(#m-level:not(.hidden)) #hint{visibility:hidden}   /* rétention 12/12 (B2) : le conseil « Glisse ton doigt » passait sous le choix d’amélioration (S24 de Tedy) */
 @keyframes hintWait{50%{transform:translateX(-50%) scale(1.07)}}
 /* 1.7.0 : 1re partie, le chrono s'allume 3 fois quand le conseil « Glisse ton doigt » s'en va (le but, sans bandeau) */
 .timer.go{animation:timerGo .7s ease-in-out 3;color:#FFD66E}
@@ -2148,6 +2149,7 @@ body.debut #btn-play:active{animation:none}   /* le bouton s'enfonce toujours so
 .lend-pill em{font-variant-numeric:tabular-nums}
 /* compact : sans la ligne Temps / Ennemis / Niveau, gains côte à côte, page du carnet en lien, « Rejouer » collé en bas (toujours visible) */
 #m-result .deb #rs-stats{display:none}
+#m-result .deb .sub{display:block;margin:.1em 0 .5em}   /* rétention 12/12 (B4) : sous-titre (« Tu as tenu 0:36 »…) gardé sur l’écran compact des 3 premières parties, même sous 700 px de haut */
 #m-result .deb #rs-loot,#m-result .deb #rs-loot.fr1{grid-template-columns:repeat(2,minmax(0,1fr));justify-items:stretch}
 #m-result .deb #rs-actions .lore-up{min-height:42px;padding:6px 12px;font-size:.9rem;margin-bottom:8px}
 #m-result .deb #rs-actions .dz-again{position:sticky;bottom:0;z-index:1}
@@ -2184,6 +2186,17 @@ body.lk-event #btn-event,body.lk-chest #btn-ck,body.lk-monde #btn-hoard,body.lk-
 #m-result .deb #rs-actions .dz-foot .dz-again{position:static}
 #m-result .deb.ovf #rs-actions .dz-foot{box-shadow:0 -10px 0 var(--panel),0 -18px 10px -4px var(--panel)}
 #m-result .deb.ovf #rs-actions .dz-foot .dz-again{box-shadow:none}
+#rs-actions .dz-buy{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none}   /* rétention 12/12 (point 9) : « Raccourci… » sous le bouton d'achat, au lieu d'une ligne de plus (masquée sous 700 px avant) */
+#rs-actions .dz-buy .dz-same{font-size:.66rem;line-height:1.15;text-align:center;font-weight:700;width:0;min-width:100%}   /* largeur de la colonne = celle du bouton (audit indépendant : max-width 36 % faisait dépasser le bouton de 3 px à 360 px, 9 px à 320 px) */
+/* rétention 12/12 (B5, captures 360×641) : écran compact resserré pour que le coffre de demain soit ENTIER au-dessus de « Rejouer » ; « Tu étais à … ! » sans « ! » seul sur sa ligne */
+@media (max-height:700px){ #m-result .deb .rs-note:not(.best){font-size:.88rem;text-wrap:balance} #m-result .deb .rs-gauge{margin:4px 10px 6px} #m-result .deb #rs-loot{margin-bottom:4px}
+  #m-result .deb #rs-actions{gap:8px} #m-result .deb #rs-actions .dz-card{margin-bottom:0;padding:6px 10px} }
+#rs-actions .dz-card .grow > b{text-wrap:pretty}
+/* 1.8.9 (Home, 12/12 : titre de la carte du talent caché sous le bouton à 320 px en tamoul) : le texte garde 80 px au moins, sinon le bouton passe sous
+   le texte (centré) ; un mot plus long que la colonne se coupe au lieu de passer sous le bouton. 360 px et plus : inchangé. */
+#rs-actions .dz-tal{flex-wrap:wrap;row-gap:6px} #rs-actions .dz-tal .grow{flex:1 1 80px} #rs-actions .dz-tal .dz-buy{margin:0 auto}
+#rs-actions .dz-tal .grow > b{overflow-wrap:break-word}
+#ch-best{text-wrap:balance}   /* rétention 12/12 (B6) : « Première partie : tiens 30 » / « secondes » coupé au mauvais endroit à 360 px */   /* « Prochain cadeau : niveau » / « 2 » seul sur sa ligne à 412 px */
 /* toasts : largeur du texte (avec left:50 %, ils se limitaient à la moitié de l'écran : « Débloqué au niveau » / « 5 ») */
 .toast{width:max-content}
 /* carnet : page fermée = silhouette sur fond du jeu (comme les dragonneaux sauvés), plus de carré noir */
@@ -2207,12 +2220,12 @@ html[data-script="indic"] #m-level .choice .d{-webkit-line-clamp:2}
 #m-level .lu-leg{display:none}   /* la lueur dorée « Conseillé » suffit ici : chaque ligne en plus remonte le panneau vers le dragon */
 #m-level .bld-pick .bld-tab{height:38px;min-width:38px}
 /* flèche animée vers la vitesse du jeu (premières parties, tant qu'elle n'a jamais été touchée) */
-.spd.hint{z-index:6}   /* la flèche passe au-dessus de la barre de vie (thème illustré : bouton en médaillon en haut) */
-.spd.hint::before{content:'';position:absolute;left:50%;top:calc(100% + 4px);width:26px;height:30px;margin-left:-13px;pointer-events:none;z-index:2;
+.spd.spdhint{z-index:6}   /* la flèche passe au-dessus de la barre de vie (thème illustré : bouton en médaillon en haut) */
+.spd.spdhint::before{content:'';position:absolute;left:50%;top:calc(100% + 4px);width:26px;height:30px;margin-left:-13px;pointer-events:none;z-index:2;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 30'%3E%3Cpath d='M13 1 L25 14 H17 V29 H9 V14 H1 Z' fill='%23FFD66E' stroke='%233A2207' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));animation:spdArrow .9s ease-in-out infinite}
 @keyframes spdArrow{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
-@media (prefers-reduced-motion: reduce){.spd.hint::before{animation:none}}
+@media (prefers-reduced-motion: reduce){.spd.spdhint::before{animation:none}}
 /* visite de l'accueil : « Suivant » grisé le temps de lire */
 .tour-btns .btn.wait{opacity:.55;filter:saturate(.6)}
 /* confirmation « Attention, ça lance une partie » */
@@ -3362,7 +3375,7 @@ html.land body:has(nav.site-links) #menu .tabbar{padding-bottom:calc(env(safe-ar
    fichier de la langue du joueur : celle du dernier lancement (dragonnet.lang, écrite par 26-langues.js), sinon celle du téléphone
    (même règle que langOf / phoneLang de 02-sauvegarde.js). Si on s'est trompé, le jeu relit le bon fichier lui-même. */
 (function(){ try {
-  var N = {"v":"f407c1b60b","l":["ar","bg","bn","cs","da","el","fi","gu","he","hi","hr","hu","id","it","ja","kn","ko","ml","mr","ms","my","nb","ne","nl","pa","pl","ro","ru","sk","sv","sw","ta","te","th","tl","tr","uk","ur","vi","zh","zt"]}, L = null;
+  var N = {"v":"b87eac21f7","l":["ar","bg","bn","cs","da","el","fi","gu","he","hi","hr","hu","id","it","ja","kn","ko","ml","mr","ms","my","nb","ne","nl","pa","pl","ro","ru","sk","sv","sw","ta","te","th","tl","tr","uk","ur","vi","zh","zt"]}, L = null;
   try { L = localStorage.getItem('dragonnet.lang'); } catch(e){}
   if (!L){ var all = [].concat(navigator.languages || [], navigator.language || []), Z = ['zh','yue','cmn','nan','hak','wuu','gan','hsn','cdo','cjy','czh','cpx','mnp','lzh'];
     var OK = ['fr','en','es','pt','de'].concat(N.l);
@@ -3392,7 +3405,7 @@ if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.round
    ===================================================================== */
 
 // ---------- RÉGLAGES MONÉTISATION ----------
-const VERSION = '1.8.8';   // version du jeu : à augmenter à chaque mise à jour (stats + mail du support)
+const VERSION = '1.8.9';   // version du jeu : à augmenter à chaque mise à jour (stats + mail du support)
 const CONFIG = {
   // 09/12/2026 : plus d'AdMob. Les vidéos bonus passent par Unity Ads (src/native.js, plugin plugins/bylux-unity-ads) ; Game ID et placement sont posés au build
   // dans www/native.js depuis pubs-unity.local.json (hors git), jamais ici. Test par défaut, vraies pubs seulement avec `npm run aab` : docs/pubs-test.md.
@@ -3614,7 +3627,7 @@ function defaults(){
     chestNext:0,
     avent:{},   // 1.8.6 (Tedy, 02/12) : calendrier de l'Avent (29-avent.js, module BzAvent) : { v, y, o:{ jour:identifiant du lot }, c:{ d, n } } = cases ouvertes et rattrapages du jour
     cv:{ at:0, st:0, nat:0 },   // 2.0 (Tedy, 29/11) : coffres contre vidéo de l'accueil (36-coffres-video.js) : fin de la dernière vidéo « Coffre gratuit » / « Série de coffres » et dernière proposition discrète (ms, horloge du jeu)
-    runs:0, sinceInter:0,
+    runs:0, runsNormal:-1, sinceInter:0,   // rétention 12/12 (audit Home, point 6) : runsNormal = parties de chapitre jouées jusqu'au bout (-1 = à reprendre de runs, runsFix)
     sound:true, music:true, vibe:true, shakeOff:false, fxLow:false, batt:false, tutoDone:false,   /* 1.8 : Pack Confort */
     tourHud:false, tourMenu:false, guideTip:false,   // Correctif PC (1.4.5) : tutos
     build:{ on:false, prio:[], cur:0, pages:BUILD_DEF(), tip:false },   // Correctif PC (1.4.5 / 1.5.5) : build (cur -1 = appris à la dernière partie, 0-2 = pages)
@@ -4618,6 +4631,8 @@ const Age = {
 const PERSO_K = 'dragonnet-pubs-perso', EQUIPE_K = 'dragonnet-pubs-eq';   // choix « pubs personnalisées » ('1' / '0') et dernier verdict du serveur sur l'équipe
 const lsGet = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch(e){} };
+const lsDel = k => { try { localStorage.removeItem(k); } catch(e){} };
+const VSID_K = 'dragonnet.vsid';   // place vidéo réservée, pas encore close par video_end (13/12)
 const Mon = {
   N:null, adsOk:false, rewardReady:false, iapOk:false, pendingBuy:null, busy:false, real:false, team:null, loading:null, pulled:false,
   get native(){ return !!this.N; },
@@ -4640,6 +4655,7 @@ const Mon = {
     if (!N) return;
     this.N = N;
     this.adsLater(); this.initIAP();
+    setTimeout(() => this.endLost(), 8000);   // 13/12 : place vidéo restée ouverte au lancement d'avant
     UI.refresh();
   },
   // 1.5.9 (Android Vitals du 12/11 : ANR au démarrage de la régie, 1.5.4) : la régie n'est plus lancée pendant le démarrage. On attend le menu
@@ -4679,10 +4695,10 @@ const Mon = {
       const r = await A.init({ testMode:test, kid:Age.kid(), minor:Age.minor(), perso:lsGet(PERSO_K) });
       // audit 1.8.7 (Home) : échec PASSAGER du démarrage (réseau coupé au lancement, métro…) = on oubliera ce démarrage raté, le prochain appui
       // sur une vidéo relance Unity (rewarded → adsGo). Jamais pour un build sans configuration ni un moins de 13 ans (définitif).
-      if (!(r && r.ok)){ if (!(r && (r.why === 'config' || r.why === 'moins13'))) this.adsP = null; return; }
+      if (!(r && r.ok)){ this.initWhy = (r && r.why) || 'init'; if (!(r && (r.why === 'config' || r.why === 'moins13'))) this.adsP = null; return; }
       this.real = r.testMode === false;
       this.initOk = true; this.adsOk = true; this.loadRewarded();   // Correctif PC (1.5.3 pubs) : aucun interstitiel dans l'appli
-    } catch(e) { console.warn('Unity init', e); this.adsP = null; }   // idem : erreur passagère, nouvel essai au prochain appui
+    } catch(e) { console.warn('Unity init', e); this.initWhy = 'err'; this.adsP = null; }   // idem : erreur passagère, nouvel essai au prochain appui
   },
   loadRewarded(){
     if (!this.adsOk) return Promise.resolve();
@@ -4695,8 +4711,9 @@ const Mon = {
   // Plafond du jour tenu par le SERVEUR (dragonnet_video_start) : réserve UNE vidéo de cet emplacement et rend { sid } (jeton pour la validation S2S de Unity),
   // ou null avec le message au joueur. Serveur muet, joueur inconnu, migration absente = null : pas de vidéo.
   async slot(place){
-    const net = () => { toast('Connexion impossible, réessaie dans un instant'); return null; };
-    if (!Board.on) return net();
+    const net = why => { this.slotWhy = why || 'net'; toast('Connexion impossible, réessaie dans un instant'); return null; };
+    this.slotWhy = '';
+    if (!Board.on) return net('off');
     try {
       const o = await Board.player();
       let r;
@@ -4708,23 +4725,36 @@ const Mon = {
         throw e;
       }
       if (r && r.ok && typeof r.sid === 'string'){
-        if (this.real && r.equipe === true){ this.team = true; this.slotEnd(r.sid, false); toast('Aucune vidéo disponible, réessaie dans un instant'); return null; }   // compte de l'équipe : jamais une vraie pub
+        if (this.real && r.equipe === true){ this.slotWhy = 'equipe'; this.team = true; this.slotEnd(r.sid, false); toast('Aucune vidéo disponible, réessaie dans un instant'); return null; }   // compte de l'équipe : jamais une vraie pub
         return { sid:r.sid };
       }
       if (r && (r.reason === 'limit' || r.reason === 'day' || r.reason === 'global' || r.reason === 'ip')){
         if (r.reason !== 'day' && r.reason !== 'ip' && CONFIG.adCaps[place]){ adLeft(place); S.adc.n[place] = Math.max(S.adc.n[place] || 0, CONFIG.adCaps[place]); persist(); }   // le téléphone se cale sur le serveur
         // audit avant prod 1.8.7 : les gemmes ne sont pas dans adCaps (compteur S.ads, plafond adGemsPerDay) : recalées aussi
         if (r.reason !== 'day' && r.reason !== 'ip' && place === 'gems'){ Eco.adsToday(); S.ads.n = Math.max(S.ads.n, CONFIG.adGemsPerDay); persist(); }
-        toast('Reviens demain'); return null;
+        this.slotWhy = r.reason; toast('Reviens demain'); return null;
       }
-      if (r && (r.reason === 'busy' || r.reason === 'wait')){ toast('Aucune vidéo disponible, réessaie dans un instant'); return null; }   // une vidéo vient d'être lancée : quelques secondes d'écart
-      return net();
-    } catch(e){ return net(); }
+      if (r && (r.reason === 'busy' || r.reason === 'wait')){ this.slotWhy = r.reason; toast('Aucune vidéo disponible, réessaie dans un instant'); return null; }   // une vidéo vient d'être lancée : quelques secondes d'écart
+      return net(r && typeof r.reason === 'string' ? r.reason : 'bad');
+    } catch(e){ return net(this.rpcWhy(e)); }
   },
   // dit au serveur si la vidéo est allée au bout (sinon l'emplacement réservé est rendu, dans la limite de 3 par jour et par emplacement) ; sans attendre, sans bloquer
-  slotEnd(sid, done){
+  // 13/12 : les places restaient « emis » pour toujours si video_end se perdait (réseau après la vidéo) ou si l'appli était fermée / rechargée pendant
+  // la vidéo (show jamais revenu). Le sid est gardé dans le téléphone (VSID_K) AVANT la vidéo et retiré seulement quand le serveur a répondu ;
+  // sinon : un 2e essai 5 s plus tard, puis au lancement suivant (endLost). Rejouer video_end est sans effet côté serveur (« déjà clos »).
+  slotEnd(sid, done, essai){
     if (!Board.on || !S.online || !S.online.id) return;
-    Board.rpc(CONFIG.db + 'video_end', { p_id:S.online.id, p_secret:S.online.secret, p_sid:sid, p_done:!!done }).catch(() => {});
+    Board.rpc(CONFIG.db + 'video_end', { p_id:S.online.id, p_secret:S.online.secret, p_sid:sid, p_done:!!done })
+      .then(() => { if (lsGet(VSID_K) === sid) lsDel(VSID_K); },
+        () => { if (!essai) setTimeout(() => this.slotEnd(sid, done, 1), 5000); });
+  },
+  // place réservée au lancement d'avant et jamais close (appli fermée pendant la vidéo, réponse perdue) : rendue maintenant, sans récompense
+  endLost(){
+    const sid = lsGet(VSID_K);
+    if (!sid || !/^[A-Za-z0-9._-]{8,128}$/.test(sid)){ if (sid) lsDel(VSID_K); return; }
+    if (!Board.on || !S.online || !S.online.id) return;
+    this.ko('', 'lost', 'open');
+    this.slotEnd(sid, false, 1);
   },
   // Lecture seule au lancement : resserre les compteurs du téléphone sur ceux du serveur (effacer ses données ou avancer l'horloge ne remet plus rien à zéro)
   async pull(){
@@ -4744,12 +4774,30 @@ const Mon = {
     } catch(e){ /* migration absente ou hors ligne : le jeu n'a de toute façon pas de vidéo sans le serveur */ }
     finally { this.pulling = false; }
   },
+  // Stat d'échec (13/12, 0 impression Unity du 11 au 13/12 sans trace) : où une vidéo demandée par le joueur s'est arrêtée.
+  // { p: emplacement, s: étape init / load / slot / show, r: raison (init : config, moins13, init, err, wait, none ; slot : raison du serveur, off, net,
+  // pgrst = fonction absente / refusée, http<code>, bad ; show : FAILED, SKIPPED, TIMEOUT, RESET, none), e: code d'erreur Unity }. Rien de personnel :
+  // que des mots courts tirés d'une liste fermée (filtrés, 24 caractères au plus) ; Track ajoute seulement l'heure et un jeton au hasard.
+  ko(p, s, r, e){
+    const m = v => String(v == null ? '' : v).replace(/[^A-Za-z0-9_]/g, '').slice(0, 24);
+    const d = { p:m(p), s:m(s), r:m(r), app:isApp() ? 1 : 0 };
+    if (e) d.e = m(e);
+    Track.ev('ad_ko', d);
+  },
+  rpcWhy(e){
+    const t = String((e && (e.code || e.message)) || '');
+    if (/bad_player/.test(t)) return 'player';
+    if (/PGRST|42883|42501|\b404\b|not find|does not exist|permission denied/i.test(t)) return 'pgrst';
+    const h = t.match(/\b([45]\d\d)\b/); return h ? 'http' + h[1] : 'net';
+  },
   // Renvoie true si la récompense est gagnée
   async rewarded(place){
-    if (this.busy) return false;
+    // 13/12 : 'ad_tap' = appui réel sur une vidéo (ad_offer ne compte que les boutons AFFICHÉS) : sépare « personne n'appuie » de « l'appui échoue »
+    Track.ev('ad_tap', { p:String(place || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 24), app:isApp() ? 1 : 0 });
+    if (this.busy){ this.ko(place, 'busy', 'busy'); toast('Aucune vidéo disponible, réessaie dans un instant'); return false; }   // avant : rien du tout à l'écran
     // 1.5.8 (JP) : limite par jour sur chaque vidéo ; plus de vidéo aujourd'hui = rien n'est lancé
     const auto = CONFIG.adCapsAuto.includes(place);
-    if (CONFIG.adCaps[place] && adLeft(place) <= 0){ toast('Reviens demain'); return false; }   // texte déjà traduit dans les 46 langues
+    if (CONFIG.adCaps[place] && adLeft(place) <= 0){ this.ko(place, 'cap', 'local'); toast('Reviens demain'); return false; }   // texte déjà traduit dans les 46 langues
     this.busy = true;
     try {
       // Correctif PC (1.5.8 pubs) : appli sans régie prête (pas de réseau, pas de services Google, âge pas encore répondu…) = pas de vidéo,
@@ -4758,7 +4806,7 @@ const Mon = {
       // 1.6.0 : âge pas encore répondu (1re partie, question posée au retour au menu) → demandé maintenant, avant toute vidéo
       if (!S.age && (this.N || this.web)){ Age.ask({ noDaily:true }); await Age.ready(); }
       if (this.N && !this.adsOk && this.N.Ads){ const p = this.adsGo(); await Promise.race([p, new Promise(r => setTimeout(r, 8000))]); if (this.initOk && !this.adsOk) await p; }
-      const ok = CG ? await CGS.ad() : this.N ? (this.adsOk ? await this.nativeRewarded(place) : (toast('Aucune vidéo disponible, réessaie dans un instant'), false))
+      const ok = CG ? await CGS.ad() : this.N ? (this.adsOk ? await this.nativeRewarded(place) : (this.ko(place, 'init', this.N.Ads ? this.initWhy || 'wait' : 'none'), toast('Aucune vidéo disponible, réessaie dans un instant'), false))
         : this.web ? (toast('Vidéo indisponible pour le moment'), false)   // site : plus de régie, donc jamais de récompense sans pub
         : this.mock ? await mockAd(true) : (toast('Aucune vidéo disponible, réessaie dans un instant'), false);
       if (ok){ if (auto) adUse(place); Track.ev('ad', { p:place || '', app:isApp() ? 1 : 0 }); }
@@ -4768,13 +4816,15 @@ const Mon = {
   // La vidéo est prête, le serveur donne l'emplacement, Unity la montre : récompense SEULEMENT si elle va jusqu'au bout (rewarded = COMPLETED)
   async nativeRewarded(place){
     const A = this.N.Ads;
-    if (!this.rewardReady){ await this.loadRewarded(); if (!this.rewardReady){ toast('Aucune vidéo disponible, réessaie dans un instant'); return false; } }
+    if (!this.rewardReady){ await this.loadRewarded(); if (!this.rewardReady){ this.ko(place, 'load', 'fail'); toast('Aucune vidéo disponible, réessaie dans un instant'); return false; } }
     const g = await this.slot(place);   // le serveur DOIT répondre : sinon pas de vidéo
-    if (!g) return false;
+    if (!g){ this.ko(place, 'slot', this.slotWhy || 'net'); return false; }
+    lsSet(VSID_K, g.sid);
     this.rewardReady = false;
     let r = null;
     try { r = await A.show(g.sid); } catch(e){ r = null; }
     const fini = !!(r && r.rewarded === true);
+    if (!fini) this.ko(place, 'show', r ? String(r.state || 'none') : 'none', r && r.error);
     this.slotEnd(g.sid, fini);
     this.loadRewarded();
     // audit avant prod 1.8.7 : échec d'affichage (FAILED), minuterie (TIMEOUT) ou remise à zéro (RESET) = le dire ; fermée avant la fin (SKIPPED) = rien
@@ -7367,6 +7417,7 @@ function progLock(k){ const n = progNeed(k); if (n){ Sfx.play('click'); buzz(10)
 // celui qui l'avait déjà avec lui avant la 1.7.0 le garde (S.budKeep).
 const BUD_LV = 100;
 const budOk = () => S.acc.lv >= BUD_LV || S.budKeep === 1;
+function runsFix(){ if (!(S.runsNormal >= 0)){ S.runsNormal = S.runs | 0; persist(); } }   // rétention 12/12 (point 6) : une vieille sauvegarde part de son nombre de parties
 function progBoot(){ if (S.progV) return; S.progV = 1; S.prog = S.runs ? 0 : 1; S.budKeep = pupN() > 0 || budId() >= 0 ? 1 : 0;   /* audit : un ancien joueur qui a sauvé un dragonneau garde le compagnon, même s'il l'avait retiré */ persist(); }
 // niveau passé qui ouvre un menu : un message, et la pastille de l'onglet
 function progUp(up){ if (S.prog !== 1 || !up || !up.some(l => Object.values(PROG).includes(l))) return; setTimeout(() => { toast('Nouveau menu débloqué !'); Sfx.play('level'); }, 3400); }
@@ -11156,6 +11207,7 @@ function hurtPlayer(dmg, src){
   if (P.fx.dodge && Math.random() < P.fx.dodge){ P.iframe = .35; addText(P.x, P.y - 24, 'Esquive', '#BFE6FF', true); Sfx.play('xp', 8); return; }
   if (accShield()) return;   // 1.5.8 : bouclier de flamme (arbre)
   dmg *= P.dmgIn || 1;   // 1.7.0 : talent Carapace
+  if (G.first && !G.mv) dmg *= .3;   // rétention 12/12 (E5) : 1re partie, coups adoucis tant que le joueur n'a pas encore bougé (40 px)
   { const h = G.hits || (G.hits = []); h.push({ s:src || 'mob', t:G.time }); if (h.length > 12) h.shift(); }
   P.hp -= dmg; P.iframe = .6; G.hurtFlash = .35; addShake(6); Sfx.play('hurt'); buzz(25); if (G.boss && !G.boss.dead) G.bossHit = true;
   hitStop(.06);   // 1.5.8 (feeling) : le coup se sent
@@ -11184,7 +11236,7 @@ function spawnEnemy(type, ang, dist, extra){
   const T = ETYPES[type];
   if (ang == null) ang = (P.moving && Math.random() < .5) ? Math.atan2(P.dy, P.dx) + rand(-.9, .9) : Math.random()*TAU;
   dist = dist || ringDist() + rand(0, 60);
-  const hpMul = (T.boss ? 1 : 1 + tE()/160)*chHp(G.ch)*(G.endHp || 1);
+  const hpMul = (T.boss ? 1 : 1 + tE()/(G.rookie ? 240 : 160))*chHp(G.ch)*(G.endHp || 1);   // rétention 12/12 (E2) : vie des ennemis qui monte moins vite en mode recrue (G.rookie)
   const e = { type, x:P.x + Math.cos(ang)*dist, y:P.y + Math.sin(ang)*dist, r:T.r, hp:T.hp*hpMul, maxHp:T.hp*hpMul,
     spd:T.spd*(1 + Math.min(.22, tE()/1000)), dmg:T.dmg*chDmg(G.ch)*(G.endDmg || 1), xp:T.xp, flash:0, kx:0, ky:0, ang:ang + Math.PI,
     t:Math.random()*10, orbT:0, dead:false, elite:!!T.elite, boss:!!T.boss, heavy:!!T.heavy, zig:!!T.zig, dart:!!T.dart, hop:!!T.hop, ranged:!!T.ranged, ghost:!!T.ghost, split:!!T.split, revive:!!T.revive, phase:Math.random()*TAU };
@@ -11216,10 +11268,10 @@ function pickType(t){
   let r = Math.random()*sum; for (const p of pool){ r -= p[1]; if (r <= 0) return p[0]; }
   return 'chauvesouris';
 }
-function runEvents(){
+function runEvents(){   // rétention 12/12 (E4) : mode recrue (G.rookie) = nuées de 12 chauves-souris (au lieu de 26), la 1re à 1:15 (startRun)
   const ev = G.events[G.evIdx]; if (!ev || G.time < ev.t) return;
   G.evIdx++;
-  if (ev.k === 'swarm'){ UI.banner('Nuée de chauves-souris !'); const n = 26, d = ringDist()*.95; for (let i=0;i<n;i++) spawnEnemy('chauvesouris', i/n*TAU, d, { swarm:true }); }
+  if (ev.k === 'swarm'){ UI.banner('Nuée de chauves-souris !'); const n = G.rookie ? 12 : 26, d = ringDist()*.95; for (let i=0;i<n;i++) spawnEnemy('chauvesouris', i/n*TAU, d, { swarm:true }); }
   else if (ev.k === 'elite'){ UI.banner('Un golem de pierre approche'); spawnEnemy('golem'); }
   else if (ev.k === 'warn'){ if ((G.endless || G.loop) && G.boss && !G.boss.dead) return; UI.banner(G.aube ? 'L’aube approche : ton rival arrive…' : BOSSES[bossType()].warn, true); UI.bossPic(bossType()); Sfx.play('boss'); buzz([60,40,60]); }
   else if (ev.k === 'boss'){
@@ -11240,8 +11292,8 @@ function runEvents(){
 const FIRST_HEAD = 40;   // 1.7.0 (Tedy : « comme si la partie était déjà avancée de 30 s ») : 1re partie, apparitions au niveau de ~0:30 dès la 1re seconde
 function spawnTick(dt){
   if (G.first && G.boss && !G.boss.dead) return;   // 1.7.0 : 1re partie, plus d'apparitions pendant le géant (les armes le visent : combat court)
-  const te = tE() + (G.first ? FIRST_HEAD : 0);
-  const rate = Math.min(1 + te*.031 + (G.ch-1)*.5, 9.5)*(G.boss ? .45 : 1)*(G.spawnMul || 1);
+  const te = tE() + (G.first ? FIRST_HEAD : 0);   // rétention 12/12 (E2) : en mode recrue (G.rookie : parties 2 à 8), apparitions qui montent moins vite (.020 au lieu de .031)
+  const rate = Math.min(1 + te*(G.rookie ? .020 : .031) + (G.ch-1)*.5, 9.5)*(G.boss ? .45 : 1)*(G.spawnMul || 1);
   G.spawnAcc += rate*dt;
   const cap = 170 + Math.min(40, G.ch*5);
   while (G.spawnAcc >= 1){
@@ -11403,7 +11455,7 @@ function killEnemy(e){
     if (Math.random() < .07*tk) drop('coin', e.x, e.y, Math.max(1, Math.round(rand(1,3)*lm)));
     if (SEA_ON && Math.random() < EV_DROP.normal*tk) drop('candy', e.x + rand(-6, 6), e.y + rand(-6, 6), 1);
     if (Math.random() < .004*(P.fx.gem || 1)*tk) drop('gem', e.x, e.y, 1);
-    if (Math.random() < .006*(P.fx.loot || 1) && countPick('heart') < 2) drop('heart', e.x, e.y);
+    if (Math.random() < (G.easy || G.rookie ? .02 : .006)*(P.fx.loot || 1) && countPick('heart') < 2) drop('heart', e.x, e.y);   // rétention 12/12 (E5) : plus de cœurs dans les parties adoucies
     if (Math.random() < .0025*(P.fx.loot || 1) && countPick('magnet') < 1) drop('magnet', e.x, e.y);
     if (Math.random() < .002 && tE() > 40 && countPick('bomb') < 1) drop('bomb', e.x, e.y);
   }
@@ -12162,9 +12214,9 @@ function startRun(){
   // 1.8.4 r8 (Tedy : le tuto « revient tout le temps ») : plus de « Attention, ça lance une partie » — la visite n'a lieu qu'UNE fois (menuTour), puis plus jamais
   for (const a of [enemies, shots, eshots, pickups, parts, texts, lashes, ripples, bolts, DYING]) a.length = 0;
   grid.clear();
-  Object.assign(G, { camDy:0, speed:1, state:'play', ch:S.chapter, time:0, kills:0, runCoins:0, runGems:0, runCandy:0, timeScale:1, slowT:0, spawnAcc:0, boss:null, victory:false,
+  Object.assign(G, { camDy:0, speed:1, state:'play', ch:S.chapter, time:0, kills:0, runCoins:0, runGems:0, runCandy:0, timeScale:1, slowT:0, rookie:false, spawnAcc:0, boss:null, victory:false,
     vicReal:0, vicSwept:false, endless:false, endBoss:0, passPts:0, endRec:false, freeRerolls:2, adRerolls:2, bans:1, locks:1, banned:[], lockK:null, eliteN:0, reviveAd:false, reviveGems:0, pendingLv:0, reviveFree:false, lvPick:false, lvKeep:false, buildRec:[], buildManual:0, doubled:false, lvDoubled:false, watchedAd:false,
-    xpCombo:0, comboT:0, kc:0, kcT:0, inT:0, wSum:0, longT:false, acts:[], actT:false, reborn:false, rift:null, frzT:0, hitN:0, flash:0, hurtFlash:0, frame:0, evIdx:0, rage:0, ult:null, chestQ:0, growPending:0, hitStop:0 });
+    xpCombo:0, comboT:0, kc:0, kcT:0, inT:0, wSum:0, longT:false, acts:[], actT:false, reborn:false, rift:null, frzT:0, hitN:0, flash:0, hurtFlash:0, frame:0, evIdx:0, rage:0, ult:null, chestQ:0, growPending:0, hitStop:0, luLeft:0 });
   G.events = [60, 90, 120, 150, 180, 210].map((t, i) => ({ t:t*STAGE_TIME/STAGE_REF, k:i & 1 ? 'elite' : 'swarm' })).concat([{t:STAGE_TIME-4,k:'warn'},{t:STAGE_TIME,k:'boss'}]);
   G.defi = UI.defiNext ? defiToday() : null; G.defiDay = dayKey(); UI.defiNext = false; UI.luBld = false;
   G.boost = boostOn();   // Correctif PC (1.5.3 pubs) : boost « pièces x2 » actif au début de la partie
@@ -12181,8 +12233,18 @@ function startRun(){
   fdStart();   // 1.5.8 : défi d'un ami (« Relever »)
   // Rétention (1.5.8, QCM de Tedy) : les 3 premières parties d'un nouveau joueur sont adoucies (vie, dégâts et nombre d'ennemis, boss compris).
   // Aucun effet sur les défis, le mode infini, ni les joueurs qui ont déjà 3 parties.
-  G.easy = !G.defi && !G.endless && !G.aube && !G.fd && !G.loop && S.runs < 3 ? (S.runs ? 2 : 1) : 0;
+  // Rétention 12/12 (E1, valeurs validées par Tedy) : playtest S24, parties 2 et 3 perdues avant 0:45 au chapitre 2 (débloqué par la 1re partie, gagnée d'office).
+  // Mode « recrue » (G.rookie, drapeau SÉPARÉ de G.easy : audit Home du 12/12, G.easy garde son sens — boss mystique, « Défier un ami », stat ez) =
+  // parties 2 à 8 tant que le chapitre 2 n'est pas terminé (chapitres 1-2 seulement) ; la 1re partie (G.easy 1) ne change pas.
+  const normal = !G.defi && !G.endless && !G.aube && !G.fd && !G.loop;
+  G.easy = normal && S.runs < 3 ? (S.runs ? 2 : 1) : 0;
+  G.rookie = normal && S.runsNormal >= 1 && S.runsNormal < 8 && S.chapter <= 2 && !S.cleared[2];   // point 6 : compté en parties normales (S.runsNormal), pas en S.runs
   if (G.easy === 1){ G.endHp = .7; G.endDmg = .6; G.spawnMul = .75; } else if (G.easy === 2){ G.endHp = .85; G.endDmg = .85; G.spawnMul = .85; }
+  if (G.rookie){ G.endHp = .7; G.endDmg = .6; G.spawnMul = .6;
+    // rétention 12/12 (E4) : 1re nuée à 1:15 (au lieu de 0:45 : 2 morts sur 3 au playtest S24) ; nuées ET golems décalés d'autant (audit Home : décaler la 1re seule
+    // laissait 15 s entre deux nuées), ceux qui tomberaient après l'annonce du boss sont retirés ; annonce et boss restent à leur place.
+    const sw = G.events.find(e => e.k === 'swarm'), dt = sw ? Math.max(0, 75 - sw.t) : 0;
+    if (dt) G.events = G.events.map(e => e.k === 'swarm' || e.k === 'elite' ? { t:e.t + dt, k:e.k } : e).filter(e => !((e.k === 'swarm' || e.k === 'elite') && e.t >= STAGE_TIME - 4)).sort((a, b) => a.t - b.t); }
   if (G.defi){ const id = G.defi.id; G.ch = defiChapter();
     G.events = id === 'golems' ? [30,60,90,120,150].map(t => ({ t, k:'elite' })) : [{t:45,k:'swarm'},{t:80,k:'elite'},{t:120,k:'swarm'},{t:150,k:'elite'}];
     if (id === 'nuee'){ G.onlyBats = true; G.spawnMul = 2.2; } else if (id === 'rapide') G.spdMul = 1.5; else if (id === 'fragile') G.noHeal = true;
@@ -12198,7 +12260,7 @@ function startRun(){
   mystRoll();   // 1.5.8 : boss mystique de cette partie ? (et marque de la nuit, avant le calcul de la vie)
   pactStart();   // 1.5.8 (idées du 10/11) : pactes cochés (avant le calcul de la vie)
   Object.assign(P, { x:0, y:0, dx:0, dy:1, hop:0, moving:false, iframe:1, lvl:1, xp:0, xpNext:xpNeed(1), weapons:startWeapons(curSkin()), passives:{}, hp:9999 });
-  if (G.first && !P.weapons.braises) P.weapons.braises = { lvl:1, cd:.4 };   // 1.7.0 : 1re partie, un 2e pouvoir actif d'entrée (les braises tournent autour du dragon)
+  if ((G.first || G.easy || G.rookie) && !P.weapons.braises) P.weapons.braises = { lvl:1, cd:.4 };   // rétention 12/12 (E3) : aussi dans les parties adoucies (2 à 8). 1.7.0 : 1re partie, un 2e pouvoir actif d'entrée (les braises tournent autour du dragon)
   if (!boonOn() && (S.boonGift | 0) > 0){ S.boon = { id:'encens', n:S.boonGift | 0 }; S.boonGift = 0; }   // 1.7.0 : Encens offert par le pack, après le bonus en cours
   G.boon = G.first ? '' : boonOn(); if (G.boon){ S.boon.n--; if (S.boon.n <= 0) S.boon.id = ''; persist(); }   // 1.7.0 : bonus temporaire (une partie de moins)
   recalcStats(); P.hp = P.maxHp; P.shOn = !!P.shCd || G.boon === 'bouclier'; P.shT = 0; G.freeRerolls += P.fx.reroll || 0;
@@ -12354,7 +12416,7 @@ function endRun(victory){
   const ckey = defi ? 0 : ckRun(victory);   // 1.5.9 : clé de collection
   const lore0 = loreMask(), pup = pupRescue(), pupMiss = !pup && G.endless && G.extract && pupN() < PUPS.length ? pupNeed() : 0;   // 1.5.9 : sorti trop tôt pour le dragonneau suivant
   G.passPts = passAdd(tEff*tk, victory);
-  S.coins += coins; S.gems += gems; S.runs++; lendPromise();   /* 1.7.0 : coffre du lendemain promis dès la 1re partie finie */ S.playT = (S.playT || 0) + Math.floor(G.time); S.sinceInter++; if (WIN_ON) S.flakes = (S.flakes || 0) + (G.runCandy || 0); else S.candy = (S.candy || 0) + (G.runCandy || 0);   // flocons l'hiver
+  S.coins += coins; S.gems += gems; S.runs++; if (!defi && !G.endless && !aube && !G.fd && !G.loop && !UI.quitRun) S.runsNormal = Math.max(0, S.runsNormal | 0) + 1; lendPromise();   /* rétention 12/12 (point 6) : ni défi, nuit, aube, défi d'ami, boucle, ni abandon */   /* 1.7.0 : coffre du lendemain promis dès la 1re partie finie */ S.playT = (S.playT || 0) + Math.floor(G.time); S.sinceInter++; if (WIN_ON) S.flakes = (S.flakes || 0) + (G.runCandy || 0); else S.candy = (S.candy || 0) + (G.runCandy || 0);   // flocons l'hiver
   const prevBest = (defi || G.endless || aube || G.loop) ? 0 : (S.best[ch] || 0);
   if (!defi && !G.endless && !aube && !G.loop) S.best[ch] = Math.max(S.best[ch] || 0, Math.floor(G.time));
   let unlocked = 0;
@@ -12376,7 +12438,7 @@ function endRun(victory){
   const why = !victory && !UI.quitRun && !first1 ? deathWhy() : null;   // 1.8 : carte « Ce qui t’a eu »
   const fdRun = !!G.fd; if (UI.quitRun) G.fd = null; else fdEnd();   // 1.5.8 : score du défi d'un ami envoyé (pas si « Quitter » : le défi reste ouvert)
   UI.quitRun = false;
-  Track.ev('run', { ch, s:Math.round(G.time), k:G.kills, v:!!victory, ez:G.easy || 0, au:aube ? 1 : 0, lv:P.lvl, sp:G.speed || 1, d:defi ? defi.id : '', w:Object.keys(P.weapons).map(k => k + (P.weapons[k].evo ? '*' : P.weapons[k].lvl)).join(',') });
+  Track.ev('run', { ch, s:Math.round(G.time), k:G.kills, v:!!victory, ez:G.easy || (G.rookie ? 3 : 0), au:aube ? 1 : 0, lv:P.lvl, sp:G.speed || 1, d:defi ? defi.id : '', w:Object.keys(P.weapons).map(k => k + (P.weapons[k].evo ? '*' : P.weapons[k].lvl)).join(',') });
   if (ev) localGuildXp(Math.floor(ev.pts/10));
   const gear = defiWon ? rollGear(ch, .25, 1, true) : victory || (tE() >= 60 && Math.random() < Math.min(.6, tE()/400)) ? rollGear(ch, victory ? .15 : 0, firstClear && ch >= 13 && ch <= 18 ? 3 : 0, !G.endless && !aube) : null;   // 1.7.0 : 1er gardien battu = Légendaire au moins
   const loreUp = !!(loreMask() & ~lore0);   // une page du carnet vient de s'ouvrir (chapitre terminé ou dragonneau)
@@ -14834,6 +14896,17 @@ const T232 = [   // 1.8.8 (11/12) : Nouveautés (audit avant prod 1.8.7 : vidéo
   ['Un souci ? Écris-nous depuis les Réglages.', 'A problem? Write to us from Settings.', '¿Algún problema? Escríbenos desde Ajustes.', 'Algum problema? Escreva para nós nas Configurações.', 'Ein Problem? Schreib uns in den Einstellungen.'],
 ];
 for (const r of T232) EN_PAIRS.push([r[0], r[1]]);
+const T233 = [   // rétention 12/12 (B6) : but de la 1re partie sur l'accueil (avant : « Tiens 3:00 », alors qu'elle dure ~45 s)
+  ['Première partie : tiens 30 secondes', 'First run: survive 30 seconds', 'Primera partida: aguanta 30 segundos', 'Primeira partida: aguente 30 segundos', 'Erste Runde: Halte 30 Sekunden durch'],
+];
+for (const r of T233) EN_PAIRS.push([r[0], r[1]]);
+const T234 = [   // 1.8.9 (13/12) : Nouveautés (rétention 12/12 et sa suite : débuts plus doux, ralenti du choix, écran de fin)
+  ['Des débuts plus doux !', 'A gentler start!', '¡Un comienzo más suave!', 'Um começo mais tranquilo!', 'Ein sanfterer Einstieg!'],
+  ['Tes premières parties sont plus douces : moins d’ennemis au début, et plus de cœurs à ramasser.', 'Your first runs are gentler: fewer enemies early on, and more hearts to pick up.', 'Tus primeras partidas son más suaves: menos enemigos al principio y más corazones para recoger.', 'Suas primeiras partidas são mais tranquilas: menos inimigos no início e mais corações para pegar.', 'Deine ersten Runden sind sanfter: weniger Gegner am Anfang und mehr Herzen zum Einsammeln.'],
+  ['Dans tes 3 premières parties, le jeu ralentit pendant le choix d’un pouvoir, même après une pause.', 'In your first 3 runs, the game slows down while you choose a power, even after a pause.', 'En tus 3 primeras partidas, el juego va más lento mientras eliges un poder, incluso después de una pausa.', 'Nas suas 3 primeiras partidas, o jogo fica mais lento enquanto você escolhe um poder, mesmo depois de uma pausa.', 'In deinen ersten 3 Runden wird das Spiel langsamer, während du eine Kraft wählst, auch nach einer Pause.'],
+  ['Écran de fin plus clair : ton coffre de demain et ton talent à améliorer restent bien visibles.', 'Clearer end screen: your chest for tomorrow and your talent to upgrade stay in view.', 'Pantalla final más clara: tu cofre de mañana y tu talento por mejorar siempre se ven bien.', 'Tela final mais clara: seu baú de amanhã e seu talento para melhorar ficam sempre à vista.', 'Klarerer Endbildschirm: Deine Truhe für morgen und dein Talent zum Verbessern bleiben gut sichtbar.'],
+];
+for (const r of T234) EN_PAIRS.push([r[0], r[1]]);
 for (const p of P144) EN_PATTERNS.unshift([p[0], p[1]]);
 const EN_EXACT = new Map(EN_PAIRS);
 const EN_RE = EN_PATTERNS.map(([re, to]) => [new RegExp('^(?:' + re.source + ')$'), to]);
@@ -15153,6 +15226,8 @@ for (const r of T229) I18N_ROWS.push([r[0], r[2], r[3], r[4]]);   // 1.8.7 (play
 for (const r of T230) I18N_ROWS.push([r[0], r[2], r[3], r[4]]);   // 1.8.7 (playtest web du 10/12) : barre de liens du site (scripts/build-site.mjs), restée en français
 for (const r of T232) I18N_ROWS.push([r[0], r[2], r[3], r[4]]);   // 1.8.8 : Nouveautés
 for (const r of T231) I18N_ROWS.push([r[0], r[2], r[3], r[4]]);   // 1.8.7 (audit Home du 10/12) : sauvegarde en ligne refusée par le serveur (jour de réclamation qui recule)
+for (const r of T233) I18N_ROWS.push([r[0], r[2], r[3], r[4]]);   // rétention 12/12 (B6) : but de la 1re partie
+for (const r of T234) I18N_ROWS.push([r[0], r[2], r[3], r[4]]);   // 1.8.9 : Nouveautés
 for (const p of P144) I18N_PAT.push([p[0].source, p[2], p[3], p[4]]);
 ['es', 'pt', 'de'].forEach((L, k) => {
   const ex = new Map(EN_PAIRS); for (const r of I18N_ROWS) if (r[k + 1]) ex.set(r[0], r[k + 1]);
@@ -15160,7 +15235,7 @@ for (const p of P144) I18N_PAT.push([p[0].source, p[2], p[3], p[4]]);
   DICT[L] = { exact:ex, re:EN_PATTERNS.map(([re, to]) => [new RegExp('^(?:' + re.source + ')$'), ps.has(re.source) ? ps.get(re.source) : to]) };
 });
 // @@NL (généré par scripts/assembler.mjs)
-const NL_ALL = ["ar","bg","bn","cs","da","el","fi","gu","he","hi","hr","hu","id","it","ja","kn","ko","ml","mr","ms","my","nb","ne","nl","pa","pl","ro","ru","sk","sv","sw","ta","te","th","tl","tr","uk","ur","vi","zh","zt"], NL_V = 'f407c1b60b';
+const NL_ALL = ["ar","bg","bn","cs","da","el","fi","gu","he","hi","hr","hu","id","it","ja","kn","ko","ml","mr","ms","my","nb","ne","nl","pa","pl","ro","ru","sk","sv","sw","ta","te","th","tl","tr","uk","ur","vi","zh","zt"], NL_V = 'b87eac21f7';
 // 1.5.9 : textes des 41 langues du monde HORS de la page (langues/<code>.js, voir scripts/assembler.mjs), chargés avant le jeu par le
 // script de tête de page.html. Mauvaise langue devinée (ou fichier pas encore lu) : relu ici (appli et site). Introuvable : anglais.
 const NL = {}; let NL_KEYS = [], NL_PKEYS = [], NL_FKEYS = [];
@@ -15589,7 +15664,7 @@ const Cloud = {
     fresh.online = { id:r.id, secret:r.secret, name:scrubVal(String(r.name || S.online.name), 0) };
     try { localStorage.setItem(PREV_KEY, JSON.stringify({ t:Date.now(), s:JSON.stringify(S) })); localStorage.setItem(REC_KEY, '1'); } catch(e) {}
     clearTimeout(saveTimer);
-    S = fresh; fixBuild(d); fixInv(); loreMigre(); progBoot(); prestMigre(); skipTuto(); persist(true); return true;   // 1.7.0 : pages du carnet (une partie 1.6 reçue garde les siennes)
+    S = fresh; fixBuild(d); fixInv(); loreMigre(); progBoot(); runsFix(); prestMigre(); skipTuto(); persist(true); return true;   // 1.7.0 : pages du carnet (une partie 1.6 reçue garde les siennes)
   },
 };
 // 1.8.2 (Tedy, APK de test 1.8.1 : « au lancement, le joueur doit retrouver son compte (connexion automatique Play Jeux), ou se voir proposer
@@ -16239,6 +16314,11 @@ async function fdEnd(){
 // 1.8.4 (Tedy, 22/11 : « quand il clique sur la mise à jour, que ça l'amène direct vers la fonctionnalité ») : go = destinations alignées sur items
 // (clé de NV_DEST plus bas, null = ligne sans lien). Pour la version en cours, CHAQUE phrase doit avoir sa destination (test-nouveautes).
 const NOUV = [
+  { v:'1.8.9', t:'Des débuts plus doux !', go:['carte', 'carte', 'talents'], items:[   // 1.8.9 (13/12) : rétention 12/12 et sa suite (mode recrue, ralenti du choix même après une pause, écran de fin compact)
+    'Tes premières parties sont plus douces : moins d’ennemis au début, et plus de cœurs à ramasser.',
+    'Dans tes 3 premières parties, le jeu ralentit pendant le choix d’un pouvoir, même après une pause.',
+    'Écran de fin plus clair : ton coffre de demain et ton talent à améliorer restent bien visibles.',
+  ] },   // pas d'illustration : pop-up sans image
   { v:'1.8.8', pub:true, t:'Plus fiable et plus juste !', go:['cv_a', 'hoard', 'avis'], items:[   // 1.8.8 (11/12) : audit avant prod 1.8.7 (vidéos bonus plus fiables, trésor du nid à l'heure prudente) ; pub:true comme la 1.8.7
     'Vidéos bonus plus fiables : plus de vidéo bloquée après une coupure de réseau.',
     'Le trésor du nid compte chaque heure, même juste après le lancement.',
@@ -17131,6 +17211,7 @@ const UI = {
       if (UI.luMode){ UI.luTool(o, +b.dataset.i); return; }   // 1.8 : bannir ou garder cette carte (pas la prendre)
       if (G.lockK && bKey(o) === G.lockK) G.lockK = null;   // la carte gardée est prise : le verrou est fini
       applyChoice(o); Build.note(o, true); Sfx.play('click'); G.pendingLv--;
+      if (G.pendingLv > 0) G.luLeft = LU_SLOW_MAX;   // rétention 12/12 (D1, audit Home) : choix enchaîné = nouvelle fenêtre de ralenti (ici seulement : levelStep sert aussi à la pause, à keep, à la réanimation)
       UI.levelStep();
     });
     $('#lu-reroll').addEventListener('click', async e => {
@@ -17532,7 +17613,7 @@ const txt = free && ta ? String(ta.value || '').replace(/[\u0000-\u001f\u007f-\u
     const ch = S.chapter;
     $('#ch-num').textContent = 'Chapitre ' + ch;
     $('#ch-name').textContent = chapterName(ch);
-    $('#ch-best').innerHTML = S.cleared[ch] ? `${ico('trophy')}Terminé` : S.best[ch] ? `Record : ${fmtTime(S.best[ch])} sur 3:00` : 'Tiens 3:00, puis bats ' + BOSSES[bossOf(ch)].short;
+    $('#ch-best').innerHTML = S.cleared[ch] ? `${ico('trophy')}Terminé` : S.best[ch] ? `Record : ${fmtTime(S.best[ch])} sur 3:00` : !S.runs ? 'Première partie : tiens 30 secondes' : 'Tiens 3:00, puis bats ' + BOSSES[bossOf(ch)].short;   // rétention 12/12 (B6) : la 1re partie dure ~45 s, pas 3:00
     { const cc = $('.chapter-card'), ci = ART && !UI.endlessSel && ARTI['chapitre_' + ch];   // Correctif PC (1.5.7 : paysage peint du chapitre en fond de la carte)
       cc.classList.toggle('chimg', !!ci); cc.style.backgroundImage = ci ? `linear-gradient(rgba(22,12,40,.5),rgba(22,12,40,.82)),url(${ci})` : ''; }
     if (UI.endlessSel){ endlessEnsure(); const L = S.endless.lvl, rec = S.endless.rec[L] || 0;
@@ -19500,7 +19581,7 @@ const txt = free && ta ? String(ta.value || '').replace(/[\u0000-\u001f\u007f-\u
     const b = $('#btn-speed'), locked = !speedUnlocked();
     b.textContent = speedLabel(G.speed || 1); b.classList.toggle('locked', locked); b.classList.toggle('fast', (G.speed || 1) > 1);
     b.classList.toggle('pulse', !S.speedTried && !locked);
-    b.classList.toggle('hint', !S.speedTried && !locked && !G.first && S.runs < 6);   // 1.7.0 (Tedy) : flèche animée tant qu'il n'a jamais touché la vitesse (premières parties), sans fenêtre
+    b.classList.toggle('spdhint', !S.speedTried && !locked && !G.first && S.runs < 6);   // rétention 12/12 (B1) : classe « spdhint », plus « hint » (règle globale du conseil #hint : le bouton flottait au milieu de la barre de vie). 1.7.0 (Tedy) : flèche animée tant qu'il n'a jamais touché la vitesse (premières parties), sans fenêtre
     b.setAttribute('aria-label', locked ? 'Vitesse rapide (à débloquer)' : 'Vitesse du jeu : ' + speedLabel(G.speed || 1));
   },
   tapSpeed(){
@@ -19587,7 +19668,7 @@ const txt = free && ta ? String(ta.value || '').replace(/[\u0000-\u001f\u007f-\u
     im.classList.remove('hidden'); im.style.animation = 'none'; void im.offsetWidth; im.style.animation = '';
   },
   openLevelUp(){   // Correctif PC (1.4.5) : on reste en 'play' (au ralenti) pour pouvoir bouger pendant le choix
-    G.lvPick = true; const k = !!G.lvKeep; G.lvKeep = false; UI.levelStep(true, k);
+    G.lvPick = true; G.luLeft = LU_SLOW_MAX; const k = !!G.lvKeep; G.lvKeep = false; UI.levelStep(true, k);   // rétention 12/12 (D1) : 5 s de ralenti au plus (3 premières parties, 35-demarrage.js)
   },
   levelStep(first, keep){   // montre le choix, ou le prend tout seul quand le build préfabriqué connaît une des cartes
     while (G.pendingLv > 0){
@@ -19789,7 +19870,7 @@ const txt = free && ta ? String(ta.value || '').replace(/[\u0000-\u001f\u007f-\u
       h = `<div class="try-keep"><canvas width="120" height="120" data-skin="${ts}" aria-hidden="true"></canvas><div class="grow"><b>Garder ${sk.name} ?</b><small>${sk.bonusTxt}</small></div>
         <button class="btn btn-gem sm" data-rs="keep">${ico('gem')}${fmt(sk.price)}</button></div>` + h; }
     /* audit complet du 11/11 : pas de défi après une partie avec pactes, adoucie ou avec un boss mystique (« Relever » se joue sans eux : score faussé) */
-    const R = UI.result, fd = Board.on && R.k > 0 && !R.defi && !R.endless && !R.aube && !R.fdRun && !(G.pacts && G.pacts.length) && !G.easy && !G.mysMet;   // 1.5.8 : défi d'un ami
+    const R = UI.result, fd = Board.on && R.k > 0 && !R.defi && !R.endless && !R.aube && !R.fdRun && !(G.pacts && G.pacts.length) && !G.easy && !G.rookie && !G.mysMet;   // 1.5.8 : défi d'un ami (rétention 12/12, audit Home : ni partie recrue, adoucie elle aussi)
     /* audit design du 11/11 : « Défier un ami » et « Partager » côte à côte, sinon Menu / Rejouer sortaient de l'écran en 360×640 */
     /* Correctif PC (audit design 1.5.8, lot A) : un seul bouton doré (« Chapitre N » après une victoire qui ouvre le chapitre suivant, sinon « Rejouer ») ;
        « Défier un ami » et « Partager mon score » deviennent deux liens de 48 px sous Menu / Rejouer */
@@ -19813,6 +19894,7 @@ const txt = free && ta ? String(ta.value || '').replace(/[\u0000-\u001f\u007f-\u
     const k0 = up ? 0 : Math.max(0, (a.xp - (R.accX || 0))/need), more = need - a.xp <= 60 ? 'Encore 1 partie !' : 'Encore quelques parties';
     let h = `<div class="dz-card dz-acc${up ? ' up' : ''}">${ico('up')}<span class="grow"><b>${up ? `Niveau de compte ${a.lv} !` : `Prochain cadeau : niveau ${a.lv + 1}`}</b>
       <i class="dz-bar" style="--k0:${k0.toFixed(3)};--k:${k.toFixed(3)}"><i></i></i><small>${more}</small></span><span class="dz-gift">${ico('coin')}+${fmt(w.coins)} ${ico('gem')}+${w.gems}</span></div>`;
+    h += lendHtml();   // rétention 12/12 (B3) : coffre de demain juste sous « Prochain cadeau » (sur le S24 il était sous le pli, après la carte du talent)
     const t = UI.talDone ? null : ['force', 'vie'].map(id => TALENTS.find(x => x.id === id)).find(x => S.talents[x.id] < 3 && S.coins >= talentCost(S.talents[x.id]));
     // 1.7.0 (Tedy, 14/11 : « Améliore ton dragon », il ne comprenait pas ce que c'était) : on dit CE QUE c'est (un talent permanent, son nom et
     // son effet), COMBIEN (le prix sur le bouton) et OÙ le retrouver (« Tous les talents », seulement si le menu Talents est déjà ouvert).
@@ -19820,14 +19902,15 @@ const txt = free && ta ? String(ta.value || '').replace(/[\u0000-\u001f\u007f-\u
     if (UI.talDone){ const d = TALENTS.find(x => x.id === UI.talDone);
       h += `<div class="dz-card dz-tal done">${ico('check')}<span class="grow"><b>Talent acheté : actif dès la prochaine partie</b>${d ? `<small><span>${d.name}</span> · <span>${d.tot(S.talents[d.id])}</span></small>` : ''}</span></div>` + all; }
     // 1.7.0 (Tedy, démo du 14/11) : on voyait un bonus EN PLUS ; c'est un RACCOURCI vers le niveau suivant d'un talent, au même prix que dans les Talents.
-    else if (t) h += `<div class="dz-card dz-tal">${ico(t.icon)}<span class="grow"><b>Améliore ton dragon</b><span class="dz-tl"><b>${t.name}</b> <span>Niveau</span> <b class="dz-lv">${S.talents[t.id]} → ${S.talents[t.id] + 1}</b></span><small>${t.per}</small><small class="dz-same">Raccourci : même prix que dans les Talents</small></span>
-      <button class="btn btn-coin sm" data-rs="tal" data-id="${t.id}">${ico('coin')}${fmt(talentCost(S.talents[t.id]))}</button></div>` + all;
-    return h + lendHtml();
+    else if (t) h += `<div class="dz-card dz-tal">${ico(t.icon)}<span class="grow"><b>Améliore ton dragon</b><span class="dz-tl"><b>${t.name}</b> <span>Niveau</span> <b class="dz-lv">${S.talents[t.id]} → ${S.talents[t.id] + 1}</b></span><small>${t.per}</small></span>
+      <span class="dz-buy"><button class="btn btn-coin sm" data-rs="tal" data-id="${t.id}">${ico('coin')}${fmt(talentCost(S.talents[t.id]))}</button><small class="dz-same">Raccourci : même prix que dans les Talents</small></span></div>` + all;   // rétention 12/12 (point 9) : la phrase sous le bouton, plus une ligne de la carte
+    return h;
   },
   openPause(){
     if (G.state !== 'play') return;
     G.state = 'pause'; joy.active = false; if (G.lvPick) $('#m-level').classList.add('hidden');
-    $('#ps-sub').textContent = G.defi ? `Défi du jour : ${G.defi.name}. Tiens 3:00.`
+    $('#ps-sub').textContent = G.first ? 'Première partie : tiens 30 secondes'   // rétention 12/12 (B6, audit Home) : même but qu'à l'accueil (texte de T232)
+      : G.defi ? `Défi du jour : ${G.defi.name}. Tiens 3:00.`
       : G.aube ? 'Le duel de l’aube : tiens 3:00, puis bats ton rival, le dragon noir.'
       : G.endless ? (S.endless && S.endless.best ? `La nuit sans fin · record de la semaine : ${fmtTime(S.endless.best)}` : 'La nuit sans fin · tiens le plus longtemps possible')
       : `${chapterName(G.ch)}. Tiens 3:00, puis bats ${bossGoal(G.ch)}.`;
@@ -20665,8 +20748,14 @@ function splashPlay(s, go){
   (s.querySelector('.sp-in') || s).appendChild(b);
   let done = false; s.addEventListener('click', () => { if (done) return; done = true; Fu.ev('play'); go(); });
 }
-const LU_SLOW = 1;   // 1.7.0 (Tedy, « ça bloque tout ») : le jeu continue à vitesse normale pendant le choix (avant : 0,3, et 0 = pause pendant les 3 premières parties)
-//   // vitesse du jeu pendant le choix d'une amélioration (audit design 1.5.8, lot A : vraie pause pendant les 3 premières parties, G.easy)
+// Vitesse du jeu pendant le choix d'une amélioration. 1.5.8 : vraie pause (3 premières parties) ; 1.7.0 (Tedy, « ça bloque tout ») : LU_SLOW = 1, vitesse normale.
+// Rétention 12/12 (D1, décision de Tedy) : 3 premières parties adoucies (G.easy) = jeu à 0,3 pendant le choix (le joueur S24 prenait des coups en lisant les cartes),
+// 5 s au plus par fenêtre de choix, puis vitesse normale ; jamais figé (0,3 × le ralenti court de 40 % au pire = 0,12). Budget G.luLeft (secondes RÉELLES de jeu,
+// posé par UI.openLevelUp et par le clic d'un choix enchaîné), décompté dans frame avec le temps réel NON plafonné (audit Home : rdt plafonné à 0,05 s durait plus
+// de 5 s sous 20 images par seconde) mais seulement quand la partie tourne : une pause ou l'appli en arrière-plan ne le consomment pas (audit indépendant).
+const LU_SLOW = 1;
+const LU_SLOW_DEB = .3, LU_SLOW_MAX = 5;
+function luSlow(){ return G.lvPick && S.runs < 3 && G.easy && G.luLeft > 0 ? LU_SLOW_DEB : LU_SLOW; }   // G.easy : ni défi (du jour ou d'un ami), ni aube, ni nuit (audit Home du 12/12)
 // 1.7.0 (plantages : ANR « GPU qui ne répond pas » et pilote Adreno, Android Vitals sur 28 jours) : appli en arrière-plan (pause Capacitor
 // ou page cachée) = plus AUCUNE image demandée (boucle de partie et Monde arrêtées, pas seulement ralenties) et son suspendu. Au retour, la
 // boucle repart d'une image neuve (lastT remis : pas de saut de temps) ; le son ne revient pas si une raison le coupe (Sfx.hushOn : pub CrazyGames).
@@ -20685,11 +20774,12 @@ function frame(now){
   if (Away.on){ Away.stop = true; return; }   // arrière-plan : la boucle s'arrête, Away.set(false) la relance
   requestAnimationFrame(frame);
   if (S.batt && now - lastT < 30) return;   // 1.8 : Pack Confort, économie de batterie = 30 images par seconde (le temps de jeu reste juste : rdt mesuré)
-  let rdt = (now - lastT)/1000; lastT = now;
+  let rdt = (now - lastT)/1000; lastT = now; const rdtVrai = rdt > 0 ? Math.min(rdt, 1) : 0;   // rétention 12/12 (D1) : temps réel non plafonné à 0,05 s, pour le budget du ralenti du choix
   if (!(rdt > 0)) rdt = 0; if (rdt > .05) rdt = .05;
   if (G.state === 'play'){ const slow = slowScale(G.slowT); if (G.slowT > 0) G.slowT = Math.max(0, G.slowT - rdt);   // 2.0 lot A : ralenti court (11-moteur.js), facteur de CETTE image puis décompte en temps RÉEL (même sous hitStop : il ne peut pas rester)
+    const lu = G.lvPick ? luSlow() : 1; if (G.lvPick && G.luLeft > 0) G.luLeft = Math.max(0, G.luLeft - rdtVrai);   // rétention 12/12 (D1) : budget décompté en temps réel, partie en cours seulement
     if (G.hitStop > 0) G.hitStop -= rdt;   // 1.5.8 (feeling) : micro-pause à l'impact (hitStop, 11-moteur.js) : le jeu attend, l'image reste
-    else { const gdt = rdt*G.timeScale*(G.speed || 1)*(G.lvPick ? LU_SLOW : 1)*slow, n = Math.min(4, Math.max(1, Math.ceil(gdt*28))); for (let i = 0; i < n && G.state === 'play'; i++) update(gdt/n, rdt/n); } hudT -= rdt; if (hudT <= 0){ hudT = .1; if (G.state === 'play') UI.hud(); } perfTick(rdt); }
+    else { const gdt = rdt*G.timeScale*(G.speed || 1)*lu*slow, n = Math.min(4, Math.max(1, Math.ceil(gdt*28))); for (let i = 0; i < n && G.state === 'play'; i++) update(gdt/n, rdt/n); } hudT -= rdt; if (hudT <= 0){ hudT = .1; if (G.state === 'play') UI.hud(); } perfTick(rdt); }
   else Perf.t = 0;
   Music.update();
   if ((UI.sheet === 'skins' || UI.sheet === 'shop') && !REDUCED && (++skinTick & 1)){ UI.paintSkins(now/1000, true); if (UI.sheet === 'shop') UI.paintBanner(now/1000); }
@@ -20766,7 +20856,7 @@ function boot(){
   nvBoot(); setInterval(nvTick, 1000);   // Correctif PC (1.5.8, nouveautés) : nouveau joueur = rien à montrer (avant que S.born soit posé) ; sinon pop-up au premier moment calme du menu
   if (S.age && S.boots >= 2) afterSplash.push(() => { if (Mon.native && S.notif == null && !document.querySelector('.modal:not(.hidden)')) Notif.offer(); });
   if (!S.gearGift){ S.gearGift = true; addGear('griffes_roi', 0); if (!S.runs) S.gearTip = 1; persist(); if (S.runs && !progNeed('skins')) afterSplash.push(() => Age.ready().then(() => toast('Nouveau : l’équipement ! Des griffes t’attendent dans l’onglet Dragons.'))); }   // Correctif PC (audit design 1.5.8, lot B) : nouveau joueur = bulle sur l'onglet Dragons au 1er retour au menu (UI.gearTip), plus de toast pendant la 1re minute   // Correctif PC (1.5.3 audit) : après l'image-titre, pas sous l'intro ; (passe design 1.5.8) et après la question d'âge du 1er lancement, qu'il recouvrait
-  loreMigre(); progBoot(); petMigre(); prestMigre(); setTimeout(prestFlush, 8000);   /* 1.8.4 : chrono du mode Histoire, Renaissance en attente d'envoi */ if (petSulk()) afterSplash.push(() => toast('Il t’attendait ! Nourris-le pour qu’il grandisse à nouveau'));   /* 1.8 : il boude, message au retour */   /* 1.8 : croissance sur 20 niveaux, conversion sans perte */   /* 1.7.0 : avant le 1er menu (audit du 13/11) ; menus débloqués par niveau (Tedy, 14/11) */ UI.wallet(); UI.menu();
+  loreMigre(); progBoot(); runsFix(); petMigre(); prestMigre(); setTimeout(prestFlush, 8000);   /* 1.8.4 : chrono du mode Histoire, Renaissance en attente d'envoi */ if (petSulk()) afterSplash.push(() => toast('Il t’attendait ! Nourris-le pour qu’il grandisse à nouveau'));   /* 1.8 : il boude, message au retour */   /* 1.8 : croissance sur 20 niveaux, conversion sans perte */   /* 1.7.0 : avant le 1er menu (audit du 13/11) ; menus débloqués par niveau (Tedy, 14/11) */ UI.wallet(); UI.menu();
   setInterval(() => { if (G.state === 'menu') UI.evPill(); }, 20000);
   setInterval(() => { if (G.state === 'menu'){ UI.hoardPill(); UI.lendPill(); CV.tick(); const bl = $('#boost-left'); if (bl) bl.textContent = mmss(boostMs()); } }, 1000);
   Shield.time(); setTimeout(() => Shield.check(), 8000);   // Correctif PC (sécurité)
